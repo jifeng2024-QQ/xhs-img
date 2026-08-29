@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邱老师生图  . Qlearn</title>
+<style>
+  :root{
+    --bg:#000000; --bg2:#0b0b0d;
+    --card:rgba(28,28,30,.72);
+    --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.16);
+    --text:#f5f5f7; --muted:#9a9aa2; --faint:#6e6e76;
+    --brand:#0a84ff; --brand2:#5e5ce6;
+    --err:#ff453a; --ok:#32d74b;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 800px at 70% -10%,rgba(94,92,230,.18),transparent 60%),
+               radial-gradient(900px 700px at 0% 0%,rgba(10,132,255,.14),transparent 55%),var(--bg);
+    color:var(--text);line-height:1.55;min-height:100vh}
+  .wrap{max-width:940px;margin:0 auto;padding:40px 18px 80px}
+  .head{text-align:center;margin-bottom:30px}
+  .head h1{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:0 0 6px;
+    background:linear-gradient(90deg,#fff,#c7c7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .head p{color:var(--muted);font-size:13.5px;margin:0}
+  .glass{background:var(--card);backdrop-filter:blur(20px) saturate(160%);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .card{padding:22px;margin-bottom:18px}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:16px 0 7px;letter-spacing:.2px}
+  label:first-child{margin-top:0}
+  input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line2);
+    border-radius:13px;font-size:14.5px;font-family:inherit;background:rgba(0,0,0,.35);
+    color:var(--text);transition:border-color .2s,box-shadow .2s}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(10,132,255,.18)}
+  textarea{min-height:104px;resize:vertical;line-height:1.5}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%239a9aa2' stroke-width='1.5' fill='none'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  /* collapse head */
+  .chead{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+  .chead .t{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .chead .sum{font-size:12.5px;color:var(--muted);font-weight:400}
+  .chev{transition:transform .25s;color:var(--muted);font-size:13px}
+  .chev.rot{transform:rotate(-90deg)}
+  .cbody{margin-top:4px}
+  .cbody.hide{display:none}
+  /* segmented */
+  .seg{display:flex;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:13px;padding:4px;gap:4px;margin-bottom:6px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:7px}
+  .seg button svg{width:17px;height:17px;flex:none}
+  .card > label svg,.histbar label svg{width:15px;height:15px;vertical-align:-2.5px;margin-right:6px;opacity:.65}
+  .seg button.active{background:linear-gradient(180deg,#3a3a3c,#2c2c2e);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .chip{font-size:12px;color:var(--faint);margin-left:6px}
+  /* dropzone */
+  .drop{border:1.5px dashed var(--line2);border-radius:14px;padding:26px;text-align:center;color:var(--muted);font-size:13.5px;cursor:pointer;transition:.2s;background:rgba(0,0,0,.2)}
+  .drop:hover{border-color:var(--brand);color:var(--text);background:rgba(10,132,255,.06)}
+  .drop.has{border-style:solid}
+  .refprev{display:none;align-items:center;gap:14px;margin-top:14px}
+  .refprev.show{display:flex}
+  .refprev img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line2)}
+  .refprev .meta{flex:1;font-size:13px;color:var(--muted)}
+  .refprev button{border:1px solid var(--line2);background:transparent;color:var(--text);padding:8px 14px;border-radius:10px;font-size:13px;cursor:pointer}
+  .gen{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;background:linear-gradient(180deg,var(--brand),#0a6cf0);color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(10,132,255,.35);transition:.15s}
+  .gen:hover{filter:brightness(1.07)}
+  .gen:active{transform:translateY(1px)}
+  .gen:disabled{opacity:.6;cursor:wait;box-shadow:none}
+  .status{margin-top:14px;font-size:13px;padding:11px 14px;border-radius:12px;display:none}
+  .status.show{display:block}
+  .status.err{background:rgba(255,69,58,.12);color:var(--err);border:1px solid rgba(255,69,58,.3)}
+  .status.info{background:rgba(10,132,255,.12);color:#7ab8ff;border:1px solid rgba(10,132,255,.3)}
+  .status.ok{background:rgba(50,215,75,.12);color:var(--ok);border:1px solid rgba(50,215,75,.3)}
+  #result{display:flex;flex-direction:column;gap:18px;margin-top:4px}
+  .imgbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#1c1c1e;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;justify-content:center}
+  .imgbox img{width:100%;max-width:600px;height:auto;display:block;margin:0 auto}
+  .imgbox .acts{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);opacity:0;transition:.2s}
+  .imgbox:hover .acts{opacity:1}
+  .imgbox .acts button{flex:1;border:0;border-radius:9px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .b-edit{background:var(--brand);color:#fff}
+  .b-dl{background:rgba(255,255,255,.9);color:#111}
+  .row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:14px}
+  .row input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
+  details{margin-top:16px;font-size:13px;color:var(--muted)}
+  summary{cursor:pointer;color:#7ab8ff;font-weight:600}
+  details p{margin:8px 0}
+  code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-size:12px;color:#dcdce4}
+  .hidden{display:none}
+  /* history */
+  .histgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin-top:6px}
+  .hcell{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#1c1c1e;aspect-ratio:1;cursor:pointer}
+  .hcell img{width:100%;height:100%;object-fit:cover;display:block}
+  .hcell .xd{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:22px;text-align:center;cursor:pointer;opacity:0;transition:.15s}
+  .hcell .dl{position:absolute;top:3px;left:3px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:22px;text-align:center;cursor:pointer;opacity:0;transition:.15s}
+  .hcell:hover .xd{opacity:1}
+  .hcell:hover .dl{opacity:1}
+  .histbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .histbar button{border:1px solid var(--line2);background:transparent;color:var(--muted);padding:6px 12px;border-radius:9px;font-size:12.5px;cursor:pointer}
+  .histbar button:hover{color:var(--text)}
+  .empty{color:var(--faint);font-size:13px;margin-top:6px}
+  /* pwd gate */
+  .pwdgate{display:none;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:13px;padding:14px;margin-bottom:14px}
+  .pwdgate.show{display:block}
+  .pwdrow{display:flex;gap:8px;margin-top:8px}
+  .pwdrow input{flex:1}
+  .pwdrow button{border:0;border-radius:11px;padding:0 16px;background:linear-gradient(180deg,var(--brand),#0a6cf0);color:#fff;font-weight:600;cursor:pointer}
+  .pwdset{margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+  .pwdset input{margin-top:6px}
+  .pwdsave{margin-top:6px;border:1px solid var(--line2);background:transparent;color:var(--text);padding:7px 14px;border-radius:10px;font-size:12.5px;cursor:pointer}
+  .pwdsave:hover{border-color:var(--brand)}
+  @media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>邱老师生图  . Qlearn</h1>
+    <p>文生图 / 参考图编辑 · 一键继续创作</p>
+  </div>
+
+  <!-- 可折叠 API 设置 -->
+  <div class="glass card">
+    <div class="chead" onclick="toggleCfg()">
+      <span class="t">⚙️ API 设置 <span class="sum" id="cfgSum"></span></span>
+      <span class="chev" id="cfgChev">▾</span>
+    </div>
+    <div class="cbody" id="cfgBody">
+      <div class="pwdgate" id="pwdGate">
+        <div style="font-size:13px;color:var(--muted)">🔒 已设查看密码，请输入密码解锁</div>
+        <div class="pwdrow">
+          <input id="pwdInput" type="password" placeholder="输入查看密码">
+          <button onclick="unlock()">解锁</button>
+        </div>
+        <div id="pwdErr" style="display:none;color:var(--err);font-size:12.5px;margin-top:8px"></div>
+      </div>
+      <div id="cfgForm">
+        <div class="pwdset">
+          设置查看密码（可选，防他人偷看 Key）：
+          <input id="pwdSet" type="password" placeholder="留空 = 不设密码">
+          <button class="pwdsave" onclick="setPwd()">保存密码设置</button>
+          <span id="pwdState" style="margin-left:8px"></span>
+        </div>
+        <label>API 地址</label>
+        <input id="baseUrl" placeholder="https://cn.meta-api.vip/v1">
+        <label>API Key（令牌）</label>
+        <input id="apiKey" type="password" placeholder="sk-...">
+        <div class="row">
+          <input type="checkbox" id="remember"><label style="margin:0;font-weight:400">记住配置（含 Key，明文存本机浏览器，仅限个人电脑）</label>
+        </div>
+        <label>模型名称</label>
+        <input id="model" placeholder="例如 gpt-image-2（后台模型广场复制真实 ID）">
+      </div>
+    </div>
+  </div>
+
+  <div class="glass card">
+    <div class="seg">
+      <button id="tabGen" class="active" onclick="setMode('gen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M5 18l4.5-4.5 3 3L16 13l3 3.5"/></svg>文生图</button>
+      <button id="tabEdit" onclick="setMode('edit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2.5"/><path d="M21 7.5V19a2 2 0 0 1-2 2H8"/></svg>参考图编辑</button>
+      <button id="tabXhs" onclick="setMode('xhs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>小红书封面</button>
+    </div>
+
+    <div id="panelGen">
+      <label>提示词</label>
+      <textarea id="prompt" placeholder="一只在星空下露营的猫，电影感，柔和暖光"></textarea>
+    </div>
+
+    <div id="panelEdit" class="hidden">
+      <label>参考图（拖入或点击上传）</label>
+      <div class="drop" id="drop" onclick="document.getElementById('file').click()">
+        拖拽图片到此处，或点击选择<br><span style="font-size:12px;color:var(--faint)">支持 PNG / JPG，用于「以图生图」编辑</span>
+      </div>
+      <input type="file" id="file" accept="image/*" class="hidden" onchange="onFile(event)">
+      <div class="refprev" id="refprev">
+        <img id="refImg" alt="参考图">
+        <div class="meta" id="refMeta">已选择参考图</div>
+        <button onclick="clearRef()">移除</button>
+      </div>
+      <label>编辑指令（想怎么改这张图）</label>
+      <textarea id="editPrompt" placeholder="把背景换成黄昏的城市天际线，保持主体不变"></textarea>
+    </div>
+
+    <div id="panelXhs" class="hidden">
+      <label>视频标题（封面主标题，可留空让模型从文案提炼）</label>
+      <input id="xhsTitle" placeholder="例如：急刹车，水往哪边泼？">
+      <label>视频文案（粘贴整段，仅供模型参考提炼，不会堆进画面）</label>
+      <textarea id="xhsScript" placeholder="坐车的时候，水杯里的水，急刹车会往哪边晃……（整段粘贴即可）"></textarea>
+      <div class="chip">比例已预设 3:4（小红书竖版），可在下方修改；尺寸默认 1K。</div>
+      <div class="grid2">
+        <div><label style="margin-top:0">副标题 / 小字标签（可留空）</label>
+          <input id="xhsSub" placeholder="例如：初中物理 · 高频易错"></div>
+        <div><label style="margin-top:0">副标题位置</label>
+          <select id="xhsSubPos">
+            <option value="">留空（让AI自己决定）</option>
+            <option value="主标题正下方">主标题正下方（最常用）</option>
+            <option value="底部">底部（标题下方）</option>
+            <option value="顶部">顶部（标题上方）</option>
+            <option value="左下角">左下角</option>
+            <option value="右下角">右下角</option>
+          </select></div>
+      </div>
+      <label>特殊要求（可留空，自己想补充的提示词或要求都写在这）</label>
+      <textarea id="xhsExtra" placeholder="例如：颜色用蓝白；不要再出现感叹号；整体偏可爱风……"></textarea>
+    </div>
+
+    <div class="grid3">
+      <div><label>分辨率</label>
+        <select id="res"><option value="1">1K（1024）</option><option value="2">2K（2048）</option><option value="4">4K（4096）</option></select></div>
+      <div><label>比例</label>
+        <select id="ratio">
+          <option value="1:1">1 : 1</option>
+          <option value="3:4">3 : 4</option>
+          <option value="4:3">4 : 3</option>
+          <option value="9:16">9 : 16</option>
+          <option value="16:9">16 : 9</option>
+        </select></div>
+      <div><label>数量</label>
+        <select id="n"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    </div>
+    <div class="chip" id="sizeHint"></div>
+
+    <button class="gen" id="genBtn" onclick="run()">生成图片</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="glass card">
+    <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M5 18l4.5-4.5 3 3L16 13l3 3.5"/></svg>刚生成的图（本次会话，刷新会清空）</label>
+    <div id="result"></div>
+  </div>
+
+  <div class="glass card">
+    <div class="histbar">
+      <label style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>我的作品库（永久保存，刷新不丢） · <span id="histCount" style="color:var(--faint);font-weight:400">共 0 张</span></label>
+      <button onclick="clearHist()">清空全部</button>
+    </div>
+    <div id="histGrid" class="histgrid"></div>
+    <div id="histEmpty" class="empty">还没有记录，生成第一张图后会出现在这里。</div>
+  </div>
+
+  <details>
+    <summary>使用说明 / 排错</summary>
+    <p><b>文生图</b>：写提示词 → 生成，走 <code>/v1/images/generations</code>。</p>
+    <p><b>参考图编辑</b>：上传参考图 + 写编辑指令 → 生成，走 <code>/v1/images/edits</code>（需模型支持编辑）。</p>
+    <p><b>继续编辑</b>：悬停结果图 → 点「继续编辑」→ 自动成为参考图、提示词带入 → 改词再生成。</p>
+    <p><b>小红书封面</b>：点「📕 小红书封面」→ 填视频标题 / 文案 / 副标题（可选）→ 选副标题位置和风格（可选）→ 生成，比例自动 3:4。提示词已注入「爆款/专业/有点击欲望」强化语，模型按文案自行提炼设计，约束「仅显示精炼文字、无错字、无背景假英文」。</p>
+    <p><b>尺寸</b>：分辨率×比例自动算出像素（如 2K + 3:4 = 1536×2048）发给接口。若模型不支持某尺寸会报错，换小一档即可。</p>
+    <p><b>401</b>：Key 错/过期。<b>404</b>：模型名不一致，回模型广场复制。</p>
+    <p><b>CORS 跨域报错</b>：浏览器直连可能受限，让我给你 <code>proxy.py</code> 本地代理，地址改 <code>http://127.0.0.1:8000</code> 即可。</p>
+    <p><b>查看密码</b>：在「API 设置」里设一个查看密码，折叠后再展开需输入密码才能看到 Key（仅防窥、非真加密，防家人/同事随手翻）。</p>
+    <p><b>生成记录</b>：每次生成的图自动存为本地缩略图，刷新/重开不丢；点缩略图看大图，悬停右上角 ✕ 删单张，「清空记录」全删。</p>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode='gen', refBlob=null, refType='image/png', unlocked=false;
+const RATIO={'1:1':[1,1],'3:4':[3,4],'4:3':[4,3],'9:16':[9,16],'16:9':[16,9]};
+
+function computeSize(){
+  const long={'1':1024,'2':2048,'4':4096}[$('res').value];
+  const [w,h]=RATIO[$('ratio').value];
+  let W,H; if(w>=h){W=long;H=Math.round(long*h/w);} else {H=long;W=Math.round(long*w/h);}
+  const r8=v=>Math.max(8,Math.round(v/8)*8);
+  return r8(W)+'x'+r8(H);
+}
+function updateHint(){ $('sizeHint').textContent='实际发送尺寸：'+computeSize(); }
+
+function toggleCfg(){
+  const b=$('cfgBody'), c=$('cfgChev');
+  const hidden=b.classList.contains('hide');
+  if(hidden){
+    b.classList.remove('hide'); c.classList.remove('rot');
+    const hasPwd=!!localStorage.getItem('img_pwd');
+    if(hasPwd && !unlocked){
+      $('pwdGate').classList.add('show'); $('cfgForm').style.display='none';
+      $('pwdInput').value=''; $('pwdErr').style.display='none';
+      setTimeout(()=>$('pwdInput').focus(),50);
+    } else {
+      $('pwdGate').classList.remove('show'); $('cfgForm').style.display='';
+    }
+  } else {
+    b.classList.add('hide'); c.classList.add('rot'); unlocked=false;
+  }
+}
+function unlock(){
+  if($('pwdInput').value===localStorage.getItem('img_pwd')){
+    unlocked=true; $('pwdGate').classList.remove('show'); $('cfgForm').style.display='';
+    $('pwdErr').style.display='none';
+  } else {
+    $('pwdErr').textContent='密码错误，请重试'; $('pwdErr').style.display='block';
+  }
+}
+function setPwd(){
+  const v=$('pwdSet').value;
+  if(v){ localStorage.setItem('img_pwd',v); $('pwdState').textContent='✅ 已设置（下次展开需密码）'; }
+  else { localStorage.removeItem('img_pwd'); unlocked=true; $('pwdState').textContent='未设置密码'; }
+  setStatus('查看密码已更新','ok');
+}
+function setMode(m){
+  mode=m;
+  $('tabGen').classList.toggle('active',m==='gen');
+  $('tabEdit').classList.toggle('active',m==='edit');
+  $('tabXhs').classList.toggle('active',m==='xhs');
+  $('panelGen').classList.toggle('hidden',m!=='gen');
+  $('panelEdit').classList.toggle('hidden',m!=='edit');
+  $('panelXhs').classList.toggle('hidden',m!=='xhs');
+  $('genBtn').textContent = m==='edit'?'生成编辑图':(m==='xhs'?'生成封面':'生成图片');
+  if(m==='xhs'){ $('ratio').value='3:4'; updateHint(); saveCfg(); }
+}
+function setStatus(msg,type){const s=$('status');s.textContent=msg;s.className='status show '+(type||'info');}
+
+function buildXhsPrompt(){
+  const title=$('xhsTitle').value.trim();
+  const script=$('xhsScript').value.trim();
+  const sub=$('xhsSub').value.trim();
+  const subPos=$('xhsSubPos').value;
+  const extra=$('xhsExtra').value.trim();
+  let p='帮我做一张专业爆款小红书封面设计。';
+  if(title){
+    p+='\n视频标题（封面主标题）：「'+title+'」';
+  } else if(script){
+    p+='\n主标题（留空请你自己提炼）：从下面视频文案中提炼一句最具爆款钩子的中文短句作为封面主标题（≤10字、疑问/惊叹/反转句式最佳），吸引人点击。';
+  }
+  if(script) p+='\n视频文案（仅供你提炼封面内容参考，不要把整段文案堆进画面）：'+script;
+  if(sub) p+='\n副标题/小字标签：「'+sub+'」'+(subPos?'，位置：'+subPos:'')+'。';
+  if(extra) p+='\n用户的特殊要求：'+extra;
+  return p;
+}
+
+function loadCfg(){
+  $('baseUrl').value=localStorage.getItem('img_base')||'https://cn.meta-api.vip/v1';
+  $('model').value=localStorage.getItem('img_model')||'';
+  $('apiKey').value=localStorage.getItem('img_key')||'';
+  $('res').value=localStorage.getItem('img_res')||'1';
+  $('ratio').value=localStorage.getItem('img_ratio')||'1:1';
+  $('n').value=localStorage.getItem('img_n')||'1';
+  $('prompt').value=localStorage.getItem('img_prompt')||'';
+  $('editPrompt').value=localStorage.getItem('img_eprompt')||'';
+  $('xhsTitle').value=localStorage.getItem('img_xhs_title')||'';
+  $('xhsScript').value=localStorage.getItem('img_xhs_script')||'';
+  $('xhsSub').value=localStorage.getItem('img_xhs_sub')||'';
+  $('xhsSubPos').value=localStorage.getItem('img_xhs_subpos')||'主标题正下方';
+  $('xhsExtra').value=localStorage.getItem('img_xhs_extra')||'';
+  $('remember').checked=!!localStorage.getItem('img_key');
+  updateHint();
+  // 已配置则默认收起
+  if(localStorage.getItem('img_key')){ $('cfgBody').classList.add('hide'); $('cfgChev').classList.add('rot'); }
+  $('cfgSum').textContent = $('model').value ? '（模型：'+$('model').value+'）' : '';
+  $('pwdState').textContent = localStorage.getItem('img_pwd') ? '✅ 已设置查看密码' : '未设置';
+  loadHist();
+}
+function saveCfg(){
+  localStorage.setItem('img_base',$('baseUrl').value);
+  localStorage.setItem('img_model',$('model').value);
+  localStorage.setItem('img_res',$('res').value);
+  localStorage.setItem('img_ratio',$('ratio').value);
+  localStorage.setItem('img_n',$('n').value);
+  localStorage.setItem('img_prompt',$('prompt').value);
+  localStorage.setItem('img_eprompt',$('editPrompt').value);
+  localStorage.setItem('img_xhs_title',$('xhsTitle').value);
+  localStorage.setItem('img_xhs_script',$('xhsScript').value);
+  localStorage.setItem('img_xhs_sub',$('xhsSub').value);
+  localStorage.setItem('img_xhs_subpos',$('xhsSubPos').value);
+  localStorage.setItem('img_xhs_extra',$('xhsExtra').value);
+  if($('remember').checked) localStorage.setItem('img_key',$('apiKey').value);
+  else localStorage.removeItem('img_key');
+  $('cfgSum').textContent = $('model').value ? '（模型：'+$('model').value+'）' : '';
+}
+['res','ratio'].forEach(id=>$(id).addEventListener('change',()=>{saveCfg();updateHint();}));
+
+function onFile(e){
+  const f=e.target.files[0]; if(!f) return;
+  refBlob=f; refType=f.type||'image/png';
+  const r=new FileReader();
+  r.onload=ev=>{ $('refImg').src=ev.target.result; $('refprev').classList.add('show'); $('drop').classList.add('has'); };
+  r.readAsDataURL(f);
+}
+function clearRef(){ refBlob=null; $('refprev').classList.remove('show'); $('drop').classList.remove('has'); $('file').value=''; }
+['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').style.borderColor='var(--brand)'}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').style.borderColor=''}));
+$('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$('file').files=dt.files;onFile({target:{files:dt.files}});}});
+
+function b64toBlob(b64,type){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type});}
+
+async function run(){
+  const base=$('baseUrl').value.trim().replace(/\/+$/,'');
+  const key=$('apiKey').value.trim();
+  const model=$('model').value.trim();
+  const prompt = mode==='edit' ? $('editPrompt').value.trim() : mode==='xhs' ? buildXhsPrompt().trim() : $('prompt').value.trim();
+  if(!key||!model||!prompt){ setStatus('请先展开「API 设置」填：Key、模型名称，以及提示词','err'); return; }
+  if(mode==='edit' && !refBlob){ setStatus('编辑模式请先上传一张参考图','err'); return; }
+  if(mode==='xhs' && !$('xhsTitle').value.trim() && !$('xhsScript').value.trim()){ setStatus('小红书封面请填写「视频标题」或「视频文案」（至少一项）','err'); return; }
+  saveCfg();
+  $('genBtn').disabled=true; setStatus('创作中，请稍候…','info');
+  const size=computeSize();
+  try{
+    let resp,data;
+    if(mode!=='edit'){
+      resp=await fetch(base+'/images/generations',{method:'POST',
+        headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+        body:JSON.stringify({model,prompt,n:parseInt($('n').value),size})});
+    } else {
+      const fd=new FormData();
+      fd.append('model',model); fd.append('prompt',prompt);
+      fd.append('n',$('n').value); fd.append('size',size);
+      fd.append('image',refBlob,'ref.png');
+      resp=await fetch(base+'/images/edits',{method:'POST',headers:{'Authorization':'Bearer '+key},body:fd});
+    }
+    data=await resp.json();
+    if(!resp.ok){ setStatus('错误 '+resp.status+'：'+(data.error&&data.error.message?data.error.message:JSON.stringify(data)),'err'); return; }
+    render(data); setStatus('生成完成 ✅','ok');
+    (data.data||[]).forEach(it=>{
+      const b64=it.b64_json;
+      const src=it.url||(b64?'data:image/png;base64,'+b64:'');
+      if(src) addHist(src, prompt, model, size);
+    });
+  }catch(e){ setStatus('请求失败：'+e.message+'（多为 CORS 跨域限制，见底部说明）','err'); }
+  finally{ $('genBtn').disabled=false; }
+}
+function render(d){
+  const box=$('result');
+  box.innerHTML='';
+  (d.data||[]).forEach(it=>{
+    const b64=it.b64_json;
+    const src=it.url||(b64?'data:image/png;base64,'+b64:'');
+    if(!src) return;
+    const wrap=document.createElement('div'); wrap.className='imgbox';
+    const img=document.createElement('img'); img.src=src; wrap.appendChild(img);
+    const acts=document.createElement('div'); acts.className='acts';
+    const b1=document.createElement('button'); b1.className='b-edit'; b1.textContent='继续编辑'; b1.onclick=()=>useAsRef(src,b64);
+    const b2=document.createElement('button'); b2.className='b-dl'; b2.textContent='下载';
+    if(it.url){ b2.onclick=()=>window.open(it.url,'_blank'); }
+    else { b2.onclick=()=>{const a=document.createElement('a');a.href=src;a.download='image.png';a.click();}; }
+    acts.append(b1,b2); wrap.appendChild(acts); box.prepend(wrap);
+  });
+}
+function useAsRef(src,b64){
+  setMode('edit');
+  if(b64){ refBlob=b64toBlob(b64,refType); $('refImg').src=src; $('refprev').classList.add('show'); $('drop').classList.add('has'); }
+  else { fetch(src,{mode:'cors'}).then(r=>r.blob()).then(b=>{refBlob=b;refType=b.type||'image/png';$('refImg').src=src;$('refprev').classList.add('show');$('drop').classList.add('has');}).catch(()=>setStatus('该图为远程链接，请先下载再用「拖入」方式设为参考图','err')); }
+  $('editPrompt').value=($('prompt').value||$('editPrompt').value);
+  setStatus('已载入为参考图，修改指令后点「生成编辑图」','info');
+}
+
+function makeThumb(src, max, cb){
+  const img=new Image();
+  img.onload=()=>{
+    try{
+      const r=Math.min(1,max/Math.max(img.width,img.height));
+      const w=Math.max(1,Math.round(img.width*r)), h=Math.max(1,Math.round(img.height*r));
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      cb(c.toDataURL('image/jpeg',0.82));
+    }catch(e){ cb(src); }
+  };
+  img.onerror=()=>cb(src);
+  img.src=src;
+}
+function addHist(src, prompt, model, size){
+  // 只存压缩后的存档图（长边1000px），避免完整base64原图撑爆 localStorage 配额
+  makeThumb(src, 1000, archive=>{
+    let arr=[]; try{arr=JSON.parse(localStorage.getItem('img_hist')||'[]');}catch(e){}
+    arr.unshift({archive, prompt:prompt||'', model:model||'', size:size||'', t:Date.now()});
+    if(arr.length>30) arr=arr.slice(0,30);
+    try{ localStorage.setItem('img_hist', JSON.stringify(arr)); }
+    catch(e){ try{ arr.pop(); localStorage.setItem('img_hist', JSON.stringify(arr)); }catch(e2){} }
+    renderHist(arr);
+  });
+}
+function renderHist(arr){
+  const g=$('histGrid'); g.innerHTML='';
+  const c=$('histCount'); if(c) c.textContent='共 '+arr.length+' 张';
+  $('histEmpty').style.display = arr.length ? 'none' : 'block';
+  arr.forEach((it,i)=>{
+    const cell=document.createElement('div'); cell.className='hcell';
+    const im=document.createElement('img'); im.src=it.archive||it.thumb||it.src; cell.appendChild(im);
+    const xd=document.createElement('div'); xd.className='xd'; xd.textContent='✕';
+    xd.onclick=(ev)=>{ ev.stopPropagation(); delHist(i); };
+    cell.appendChild(xd);
+    const dl=document.createElement('div'); dl.className='dl'; dl.textContent='⬇';
+    dl.title='下载';
+    dl.onclick=(ev)=>{ ev.stopPropagation(); downloadImg(it.archive||it.thumb||it.src); };
+    cell.appendChild(dl);
+    cell.title=(it.prompt||'')+(it.model?'  ·  '+it.model:'')+(it.size?'  ·  '+it.size:'');
+    cell.onclick=()=>window.open(it.archive||it.thumb||it.src,'_blank');
+    g.appendChild(cell);
+  });
+}
+function delHist(i){
+  let arr=[]; try{arr=JSON.parse(localStorage.getItem('img_hist')||'[]');}catch(e){}
+  arr.splice(i,1);
+  localStorage.setItem('img_hist', JSON.stringify(arr));
+  renderHist(arr);
+}
+function clearHist(){
+  if(confirm('确定清空所有生成记录？此操作不可恢复。')){
+    localStorage.removeItem('img_hist'); renderHist([]);
+  }
+}
+function downloadImg(src){
+  const a=document.createElement('a');
+  a.href=src; a.download='xhs-cover-'+Date.now()+'.png';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function loadHist(){
+  let arr=[]; try{arr=JSON.parse(localStorage.getItem('img_hist')||'[]');}catch(e){}
+  renderHist(arr);
+}
+loadCfg();
+</script>
+</body>
+</html>
